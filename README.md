@@ -19,8 +19,9 @@ suggests. It is the *primitives*, not a resolver. See **Scope** below.
 | `DropTable.cs` | `DropTable<T>` — a weighted table of anything, with inverse-cost bulk add. |
 | `DropSpec.cs` | `DropSpec` — one resolved drop, before a position or owner is assigned. |
 | `InventoryCapRule.cs` | Add-or-displace decision when the picker is full. |
+| `KitLive.cs` | Prints the `[LootKit] live` marker once per process. |
 
-No `Log.cs`: nothing here logs.
+No `Log.cs`: the only output is the one-time liveness marker.
 
 ## Scope
 
@@ -36,21 +37,44 @@ the part that should be yours.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/LootKit.git addons/LootKit
+git submodule add git@repo.billbert.co:artifactory/LootKit.git addons/LootKit
 ```
 
-Or copy the folder into `res://addons/LootKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/LootKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/LootKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Build drop tables once and roll them with your
+own random source:
+
+```csharp
+using Godot;
+using LootKit;
+
+public partial class LootDropper : Node
+{
+    private readonly RandomNumberGenerator _rng = new();
+    private readonly DropTable<string> _items = new DropTable<string>()   // prints "[LootKit] live" once
+        .Add("health_potion", weight: 10)
+        .Add("rare_sword", weight: 1);
+
+    public void OnEnemyKilled()
+    {
+        if (WeightedPick.Chance(percent: 30, _rng.RandiRange))
+            GD.Print($"gold x{_rng.RandiRange(10, 25)}");
+        else if (_items.TryRoll(_rng.RandiRange, out var item))
+            GD.Print($"dropped {item}");
+    }
+}
+```
+
+Running the game prints `[LootKit] live` once, when the first `DropTable` is
+created or `WeightedPick` or `InventoryCapRule` is first used. The kit has no
+Godot dependency, so it writes the marker with `System.Console.WriteLine`, which
+lands on the same stdout as `GD.Print`.
 
 ## API
 

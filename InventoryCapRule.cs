@@ -13,6 +13,9 @@ namespace LootKit;
 /// </remarks>
 public static class InventoryCapRule
 {
+    // The first use of any kit type prints the liveness marker.
+    static InventoryCapRule() => KitLive.Announce();
+
     /// <summary>
     /// Which item id a pickup should displace, or null to add without displacing.
     /// </summary>

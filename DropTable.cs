@@ -15,6 +15,9 @@ namespace LootKit;
 /// </remarks>
 public sealed class DropTable<T>
 {
+    /// <summary>Creates an empty table. The first kit object in a process prints the liveness marker.</summary>
+    public DropTable() => KitLive.Announce();
+
     private readonly List<T> _entries = new();
     private readonly List<int> _weights = new();
 

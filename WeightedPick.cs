@@ -15,6 +15,9 @@ namespace LootKit;
 /// </remarks>
 public static class WeightedPick
 {
+    // The first use of any kit type prints the liveness marker.
+    static WeightedPick() => KitLive.Announce();
+
     /// <summary>
     /// An index into <paramref name="weights"/>, chosen proportionally. Zero and negative
     /// weights are excluded entirely rather than treated as very unlikely — a zero weight

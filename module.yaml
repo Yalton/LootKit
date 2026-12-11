@@ -1,0 +1,17 @@
+name: LootKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Weighted loot drop tables, percent chances and an inventory-cap swap rule."
+replaces:
+  - "weighted random loot drop tables"
+  - "rolling a percent chance for a drop"
+  - "rarer drops for more expensive items"
+  - "swapping an item when the inventory is full"
+install: "git submodule add git@repo.billbert.co:artifactory/LootKit.git addons/LootKit"
+setup: []
+entry:
+  - "DropTable WeightedPick.Chance InventoryCapRule"
+liveness: "[LootKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../LootKit.demo -- --smoke"
